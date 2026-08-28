@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KT'S — Financial Statements 2026 | Velor Group</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#EDF1F0;--surface:#FFFFFF;--ink:#0C2B2B;--muted:#5C6E6C;--line:#DCE5E3;--teal:#0E5D57;--aqua:#17B0A0;--slate:#3C5A6E;--ochre:#B98A2E;--pos:#0E7A5F;--neg:#B4402A;--band:#0A2E2C;--pos-bg:#E3F1EE;--neg-bg:#F7E2DA;--ochre-bg:#F7EEDD}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1000px;margin:0 auto;padding:0 20px 60px}
+.mono{font-family:'IBM Plex Mono',monospace}
+.num{font-family:'IBM Plex Mono',monospace;white-space:nowrap;text-align:right}
+.header{background:var(--band);color:#fff;padding:32px 0 28px;margin-bottom:24px}
+.header .hin{max-width:1000px;margin:0 auto;padding:0 20px;display:flex;gap:22px;align-items:center}
+.logobox{background:#000;border:1px solid #1c3634;border-radius:12px;padding:12px;flex:none}
+.logobox img{width:96px;display:block}
+.eyebrow{color:#7FC7BD;font-size:11px;text-transform:uppercase;letter-spacing:.2em;font-weight:600;margin-bottom:6px}
+.header h1{font-size:24px;font-weight:700}
+.header .sub{color:#B9CFCC;font-family:'IBM Plex Mono',monospace;font-size:12.5px;margin-top:9px;display:flex;flex-wrap:wrap;gap:5px 20px}
+.header .sub b{color:#fff;font-weight:500}
+section{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 24px;margin-bottom:18px}
+.controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.tabs{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:3px}
+.tabs button{border:none;background:none;font-family:'IBM Plex Mono',monospace;font-size:13px;font-weight:600;padding:8px 18px;border-radius:8px;cursor:pointer;color:var(--muted)}
+.tabs button.on{background:var(--teal);color:#fff}
+.months{display:flex;flex-wrap:wrap;gap:5px}
+.months button{border:1px solid var(--line);background:var(--surface);font-family:'IBM Plex Mono',monospace;font-size:11.5px;font-weight:500;padding:6px 11px;border-radius:7px;cursor:pointer;color:var(--muted)}
+.months button.on{background:var(--aqua);color:#fff;border-color:var(--aqua)}
+.months button.ytd{border-color:var(--teal);color:var(--teal)}
+.months button.ytd.on{background:var(--teal);color:#fff}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:4px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:15px 14px}
+.kpi .l{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.07em}
+.kpi .v{font-family:'IBM Plex Mono',monospace;font-size:20px;font-weight:600;color:var(--teal);margin-top:6px}
+.kpi .v.neg{color:var(--neg)}.kpi .v.pos{color:var(--pos)}
+.kpi .dl{font-size:10.5px;font-family:'IBM Plex Mono',monospace;margin-top:5px}
+.chartbox{position:relative;height:260px;margin-top:6px}
+h2{font-size:11px;text-transform:uppercase;letter-spacing:.15em;color:var(--teal);font-weight:600;margin-bottom:14px;font-family:'IBM Plex Mono',monospace}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+thead th{font-family:'IBM Plex Mono',monospace;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;padding:6px 12px;text-align:right;border-bottom:1px solid var(--line)}
+thead th:first-child{text-align:left}
+.grp{background:var(--band);color:#fff}
+.grp td{padding:11px 12px;font-weight:600;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.grp td .num{color:#fff}
+.grp .caret{display:inline-block;width:14px;transition:transform .15s;color:#7FC7BD}
+.grp.closed .caret{transform:rotate(-90deg)}
+.sub td{background:var(--bg);font-family:'IBM Plex Mono',monospace;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--slate);font-weight:600;padding:8px 12px;cursor:pointer}
+.acct td{padding:8px 12px 8px 26px;border-bottom:1px solid var(--line);color:var(--ink)}
+.acct td.num{color:var(--ink)}
+.subtot td{padding:9px 12px;border-bottom:1px solid var(--line);border-top:1px solid var(--line);font-weight:600;background:#F7FAF9}
+.kpirow td{padding:12px;border-top:2px solid var(--teal);border-bottom:2px solid var(--teal);font-weight:700;background:var(--pos-bg);font-size:14px}
+.kpirow td .num{color:var(--teal)}
+.totrow td{padding:12px;border-top:2px solid var(--band);font-weight:700;background:var(--band);color:#fff}
+.totrow td .num{color:#fff}
+tr.hidden{display:none}
+.neg{color:var(--neg)!important}
+.dfav{color:var(--pos)}.dunf{color:var(--neg)}.dnil{color:var(--muted)}
+td.delta{font-family:'IBM Plex Mono',monospace;text-align:right;white-space:nowrap;font-size:12px}
+.foot{text-align:center;color:var(--muted);font-family:'IBM Plex Mono',monospace;font-size:11.5px;margin-top:26px;line-height:1.8}
+.foot b{color:var(--teal)}
+.note{font-size:11.5px;color:var(--muted);font-style:italic;margin-top:12px}
+.flag{background:var(--ochre-bg);border:1px solid #E8D9B0;border-radius:10px;padding:13px 15px;margin-top:14px;font-size:12.5px;color:#6b521a;display:flex;gap:10px}
+.flag .d{flex:none;width:8px;height:8px;border-radius:50%;background:var(--ochre);margin-top:5px}
+@media(max-width:760px){.kpis{grid-template-columns:1fr 1fr}.header .hin{flex-direction:column;align-items:flex-start;gap:14px}.logobox img{width:76px}.controls{flex-direction:column;align-items:stretch}}
+</style></head><body>
+<div class="header"><div class="hin">
+ <div class="logobox"><img src="data:image/webp;base64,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" alt="Velor Group"></div>
+ <div><div class="eyebrow">Interactive Financial Statements</div>
+ <h1>KT'S Convenience Store &mdash; FY 2026</h1>
+ <div class="sub"><span>Entity <b>Nijnaam LLC / KT'S</b></span><span>Basis <b>Cash</b></span><span>Period <b>Jan 1 – Aug 21, 2026</b></span><span>Prepared by <b>Velor Group</b></span></div></div>
+</div></div>
+<div class="wrap">
+ <section>
+  <div class="controls">
+   <div class="tabs"><button id="tab-pnl" class="on" onclick="setTab('PNL')">Profit &amp; Loss</button><button id="tab-bs" onclick="setTab('BS')">Balance Sheet</button></div>
+   <div class="months" id="monthsel"></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+ </section>
+ <section>
+  <h2 id="charttitle">Monthly Trend</h2>
+  <div class="chartbox"><canvas id="trend"></canvas></div>
+ </section>
+ <section>
+  <h2 id="tabletitle">Profit &amp; Loss</h2>
+  <table id="stmt"><thead id="sthead"></thead><tbody></tbody></table>
+  <p class="note" id="periodnote"></p>
+  <div class="flag" id="amaflag" style="display:none"><div class="d"></div><div><b>Note on "Ask My Accountant":</b> this account holds items still pending a final classification decision (checks to individual vendors and transfers whose destination isn't yet confirmed). It is not a loss or a real liability — it clears as those items are identified. Balances shown are reconciled to the bank register; the formal cent-level reconciliation completes once the 2026 statement PDFs are provided.</div></div>
+ </section>
+ <div class="foot"><b>Velor Group</b> &nbsp;·&nbsp; Forensic Bookkeeping &amp; Financial Reporting<br>accounting@velorgroup.co &nbsp;·&nbsp; Cash Basis &nbsp;·&nbsp; Prepared Aug 21, 2026</div>
+</div>
+<script>
+const DATA={"PNL": {"months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug 1\u201321"], "groups": [{"title": "Income", "key": "inc", "rows": [{"n": "Sales", "v": [67228.6, 67000.19, 91990.23, 68374.07, 81370.41, 96035.11, 115630.33, 76110.73], "t": 663739.67}], "total": {"n": "Total Income", "v": [67228.6, 67000.19, 91990.23, 68374.07, 81370.41, 96035.11, 115630.33, 76110.73], "t": 663739.67}}, {"title": "Cost of Goods Sold", "key": "cogs", "rows": [{"n": "CoS - Fuel Purchases", "v": [0, 0, 0, 8203.44, 4543.78, 14251.07, 10246.46, 2498.39], "t": 39743.14}, {"n": "CoS - Rebates", "v": [-238.0, -420.6, -40.0, -1249.0, -599.4, -45.5, -1141.0, 0], "t": -3733.5}, {"n": "Purchases", "v": [22162.67, 18509.39, 17154.33, 19487.68, 16686.77, 13299.77, 25165.87, 5270.99], "t": 137737.47}], "total": {"n": "Total COGS", "v": [21924.67, 18088.79, 17114.33, 26442.12, 20631.15, 27505.34, 34271.33, 7769.38], "t": 173747.11}}, {"kpi": "Gross Profit", "v": [45303.93, 48911.4, 74875.9, 41931.95, 60739.26, 68529.77, 81359.0, 68341.35], "t": 489992.56}, {"title": "Expenses", "key": "exp", "rows": [{"n": "Bank Fees", "v": [42.3, 42.51, 65.1, 113.1, 66.3, 305.8, 129.0, 2.29], "t": 766.4}, {"n": "General Insurance", "v": [734.17, 734.17, 734.17, 734.17, 825.16, 825.16, 825.16, 825.16], "t": 6237.32}, {"n": "Initial Renovations", "v": [12914.91, 24409.46, 22339.22, 22564.64, 18041.52, 21706.44, 13460.89, 13732.01], "t": 149169.09}, {"n": "Meals & Entertainment - 50%", "v": [0, 0, 0, 0, 0, 0, 0, 76.07], "t": 76.07}, {"n": "Office Expense", "v": [0, 0, 11.88, 0, 1792.2, 0, 0, 99.18], "t": 1903.26}, {"n": "Office Supplies", "v": [0, 0, 0, 0, 0, 0, 78.73, 704.55], "t": 783.28}, {"n": "Payroll Expense", "v": [4757.35, 2901.92, 1015.0, 1015.0, 1015.0, 1168.0, 1168.0, 1168.0], "t": 14208.27}, {"n": "Permits & Licenses", "v": [2232.84, 0, 0, 0, 0, 0, 0, 0], "t": 2232.84}, {"n": "Professional & Legal Fees", "v": [320.27, 450.76, 166.29, 1083.5, 53.12, 984.86, 106.0, 309.26], "t": 3474.06}, {"n": "Repairs and Maintenance", "v": [0, 140.89, 197.94, 124.23, 0, 0, 0, 0], "t": 463.06}, {"n": "Salaries & Wages", "v": [0, 4186.36, 4186.27, 4186.27, 4186.27, 4186.27, 4186.27, 0], "t": 25117.71}, {"n": "Software Expense", "v": [19.99, 19.99, 19.99, 119.99, 200.59, 148.99, 148.99, 148.99], "t": 827.52}, {"n": "SUTA Tax", "v": [134.62, 0, 0, 153.7, 0, 0, 116.6, 0], "t": 404.92}, {"n": "Trash Collection", "v": [132, 165, 165, 165, 165, 165, 165, 165], "t": 1287}, {"n": "Travel", "v": [0, 831.1, 69, 69, 69, 69, 77, 0], "t": 1184.1}, {"n": "Utility - Electricity", "v": [951.55, 1067.59, 1279.49, 1136.47, 1179.06, 1213.05, 1621.21, 1762.3], "t": 10210.72}, {"n": "Utility - Telephone / Internet", "v": [83.88, 92.65, 91.48, 87.61, 80.62, 81.71, 80.26, 0], "t": 598.21}, {"n": "Utility - W & S", "v": [139.91, 143.77, 147.04, 149.15, 161.85, 232.6, 142.3, 143.83], "t": 1260.45}, {"n": "Vehicle Expense", "v": [29.28, 0, 0, 0, 0, 53.82, 0, 0], "t": 83.1}], "total": {"n": "Total Expenses", "v": [22493.07, 35186.17, 30487.87, 31701.83, 27835.69, 31140.7, 22305.41, 19136.64], "t": 220287.38}}, {"kpi": "Net Operating Income", "v": [22810.86, 13725.23, 44388.03, 10230.12, 32903.57, 37389.07, 59053.59, 49204.71], "t": 269705.18}, {"title": "Other Income", "key": "oth", "rows": [{"n": "ATM Misc Income", "v": [415.3, 441.2, 382.3, 468.1, 443.3, 446.4, 430.8, 493.9], "t": 3521.3}], "total": {"n": "Total Other Income", "v": [415.3, 441.2, 382.3, 468.1, 443.3, 446.4, 430.8, 493.9], "t": 3521.3}}, {"kpi": "Net Income", "v": [23226.16, 14166.43, 44770.33, 10698.22, 33346.87, 37835.47, 59484.39, 49698.61], "hl": true, "t": 273226.48}]}, "BS": {"months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug 1\u201321"], "groups": [{"title": "Assets", "key": "as", "subs": [{"sub": "Bank Accounts", "rows": [{"n": "KT'S LOTTO (8933)", "v": [7585.99, 9012.73, 25245.14, 15249.31, 12370.04, 15391.86, 15444.97, 17294.01]}, {"n": "KT'S REG (8925)", "v": [20453.29, 8826.82, 35480.93, 28225.17, 41834.84, 24342.5, 12827.01, 36083.03]}], "total": {"n": "Total Bank Accounts", "v": [28039.28, 17839.55, 60726.07, 43474.48, 54204.88, 39734.36, 28271.98, 53377.04]}}, {"sub": "Other Current Assets", "rows": [{"n": "Inventory", "v": [55321.0, 55321.0, 55321.0, 55321.0, 55321.0, 55321.0, 55321.0, 55321.0]}], "total": {"n": "Total Other Current Assets", "v": [55321.0, 55321.0, 55321.0, 55321.0, 55321.0, 55321.0, 55321.0, 55321.0]}}, {"sub": "Fixed Assets", "rows": [{"n": "Gas Pumps Improvement", "v": [126000.0, 126000.0, 126000.0, 126000.0, 126000.0, 126000.0, 126000.0, 126000.0]}, {"n": "Leasehold Improvements", "v": [82535.29, 82535.29, 82535.29, 82535.29, 82535.29, 82535.29, 82535.29, 82535.29]}], "total": {"n": "Total Fixed Assets", "v": [208535.29, 208535.29, 208535.29, 208535.29, 208535.29, 208535.29, 208535.29, 208535.29]}}], "total": {"n": "Total Assets", "v": [291895.57, 281695.84, 324582.36, 307330.77, 318061.17, 303590.65, 292128.27, 317233.33]}}, {"title": "Liabilities", "key": "li", "subs": [{"sub": "Credit Cards", "rows": [{"n": "C.C KT'S COMBO (3038)", "v": [1951.09, 5125.82, 14874.58, 12113.71, 8656.26, 3325.24, -16550.89, -18099.22]}], "total": {"n": "Total Credit Cards", "v": [1951.09, 5125.82, 14874.58, 12113.71, 8656.26, 3325.24, -16550.89, -18099.22]}}, {"sub": "Other Current Liabilities", "rows": [{"n": "Ask My Accountant", "v": [-12077.26, -23451.47, -41411.46, -53011.29, -61126.14, -107965.06, -151092.97, -163658.49]}, {"n": "Atm Cash", "v": [12020, 21910, 38925, 51900, 66940, 81780, 96040, 104820]}, {"n": "Lottery Payable", "v": [-6914.47, -14416.03, -21169.75, -28688.08, -37804.75, -44125.03, -52106.92, -54892.88]}, {"n": "Sales Tax Payable", "v": [116.46, -3325.9, -6750.44, -12683.46, -16038.2, -20981.21, -25789.29, -34473.42]}], "total": {"n": "Total Other Current Liabilities", "v": [-6855.27, -19283.4, -30406.65, -42482.83, -48029.09, -91291.3, -132949.18, -148204.79]}}, {"sub": "Long-term Liabilities", "rows": [{"n": "Gas Pump Loan", "v": [127282.27, 124169.51, 121056.75, 117943.99, 114831.23, 111718.47, 108605.71, 105492.95]}, {"n": "Line of Credit - FCB", "v": [0, 0, 0, 0, 0, 9400, 18100, 18100]}], "total": {"n": "Total Long-term Liabilities", "v": [127282.27, 124169.51, 121056.75, 117943.99, 114831.23, 121118.47, 126705.71, 123592.95]}}], "total": {"n": "Total Liabilities", "v": [122378.09, 110011.93, 105524.68, 87574.87, 75458.4, 33152.41, -22794.36, -42711.06]}}, {"title": "Equity", "key": "eq", "subs": [{"sub": "Equity", "rows": [{"n": "Opening Balance Equity", "v": [0, 0, 19603.44, 19603.44, 19603.44, 19603.44, 19603.44, 22926.59]}, {"n": "Owner's Draw", "v": [-6000, -18000, -35000, -45000, -55500, -65500, -80500, -88500]}, {"n": "Owner's Equity", "v": [290086.92, 290086.92, 290086.92, 290086.92, 290086.92, 290086.92, 290086.92, 290086.92]}, {"n": "Retained Earnings", "v": [-137795.6, -137795.6, -137795.6, -137795.6, -137795.6, -137795.6, -137795.6, -137795.6]}, {"n": "Net Income", "v": [23226.16, 37392.59, 82162.92, 92861.14, 126208.01, 164043.48, 223527.87, 273226.48]}], "total": {"n": "Total Equity", "v": [169517.48, 171683.91, 219057.68, 219755.9, 242602.77, 270438.24, 314922.63, 359944.39]}}], "total": {"n": "Total Liabilities & Equity", "v": [291895.57, 281695.84, 324582.36, 307330.77, 318061.17, 303590.65, 292128.27, 317233.33]}}]}};
+const teal="#0E5D57",aqua="#17B0A0",slate="#3C5A6E",ochre="#B98A2E",neg="#B4402A",line="#DCE5E3",muted="#5C6E6C";
+Chart.defaults.font.family="'IBM Plex Mono', monospace";Chart.defaults.font.size=10.5;Chart.defaults.color=muted;
+const M=DATA.PNL.months;
+let tab='PNL', period='ytd', chart=null, open={};
+const fmt=v=>{const s=Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});return v<0?'('+s+')':s;};
+const cls=v=>v<0?' neg':'';
+function val(o){return period==='ytd'?o.t:o.v[period];}
+// muestra columna de variacion solo en P&L, mes especifico > Jan
+function showDelta(){return tab==='PNL' && typeof period==='number' && period>0;}
+// polaridad: 'good' = subir es favorable (ingresos), 'bad' = subir es desfavorable (gastos/COGS)
+function deltaCell(o,polarity){
+ if(!showDelta())return '';
+ const cur=o.v[period], prev=o.v[period-1], d=cur-prev;
+ if(Math.abs(d)<0.005)return `<td class="delta dnil">–</td>`;
+ const fav=(polarity==='good')?(d>0):(d<0);
+ const pctS = (Math.abs(prev)>0.005)? ' ('+(d/Math.abs(prev)*100).toFixed(0)+'%)' : '';
+ const sign=d>0?'+':'−';
+ return `<td class="delta ${fav?'dfav':'dunf'}">${sign}$${fmt(Math.abs(d))}${pctS}</td>`;
+}
+
+function setTab(t){tab=t;period=(t==='BS'&&period==='ytd')?7:period;open={};
+ document.getElementById('tab-pnl').classList.toggle('on',t==='PNL');
+ document.getElementById('tab-bs').classList.toggle('on',t==='BS');
+ renderMonths();render();drawChart();}
+function setPeriod(p){period=p;renderMonths();render();drawChart();}
+
+function renderMonths(){let h='';
+ if(tab==='PNL'){h+=`<button class="ytd${period==='ytd'?' on':''}" onclick="setPeriod('ytd')">YTD Total</button>`;}
+ M.forEach((m,i)=>{h+=`<button class="${period===i?'on':''}" onclick="setPeriod(${i})">${m}</button>`;});
+ document.getElementById('monthsel').innerHTML=h;}
+
+function kpiHTML(){let h='';
+ if(tab==='PNL'){const G=DATA.PNL.groups;
+  const inc=G.find(g=>g.title==='Income').total,exp=G.find(g=>g.title==='Expenses').total,
+        gp=G.find(g=>g.kpi==='Gross Profit'),ni=G.find(g=>g.kpi==='Net Income');
+  const cards=[['Total Income',inc,'good'],['Gross Profit',gp,'good'],['Total Expenses',exp,'bad'],['Net Income',ni,'good']];
+  cards.forEach(c=>{const v=val(c[1]);let dl='';
+    if(showDelta()){const d=c[1].v[period]-c[1].v[period-1];const fav=(c[2]==='good')?(d>0):(d<0);
+      if(Math.abs(d)>=0.005)dl=`<div class="dl ${fav?'dfav':'dunf'}">${d>0?'+':'−'}$${fmt(Math.abs(d))} vs ${M[period-1]}</div>`;}
+    h+=`<div class="kpi"><div class="l">${c[0]}</div><div class="v${v<0?' neg':' pos'}">$${fmt(v)}</div>${dl}</div>`;});
+ }else{const G=DATA.BS.groups;
+  const as=G[0].total,li=G[1].total,eq=G[2].subs[0].total,cash=G[0].subs[0].total;
+  const cards=[['Total Assets',as],['Cash in Bank',cash],['Total Liabilities',li],['Total Equity',eq]];
+  cards.forEach(c=>{const v=val(c[1]);h+=`<div class="kpi"><div class="l">${c[0]}</div><div class="v${v<0?' neg':''}">$${fmt(v)}</div></div>`;});
+ }
+ document.getElementById('kpis').innerHTML=h;}
+
+function render(){let h='',hd='';
+ const period_label=period==='ytd'?'YTD (Jan 1 – Aug 21, 2026)':M[period]+' 2026';
+ if(tab==='PNL'){document.getElementById('tabletitle').textContent='Profit & Loss — '+period_label;
+  hd=`<tr><th>Account</th><th>${period==='ytd'?'YTD':M[period]}</th>${showDelta()?`<th>Δ vs ${M[period-1]}</th>`:''}</tr>`;
+  DATA.PNL.groups.forEach((g,gi)=>{
+   if(g.kpi){const pol=(g.kpi==='Net Operating Income'||g.kpi==='Gross Profit')?'good':'good';
+     h+=`<tr class="kpirow"><td>${g.kpi}</td><td><span class="num${cls(val(g))}">$${fmt(val(g))}</span></td>${deltaCell(g,'good')}</tr>`;return;}
+   const gk='g'+gi;if(open[gk]===undefined)open[gk]=true;
+   const pol=(g.title==='Income'||g.title==='Other Income')?'good':'bad';
+   const colspan=showDelta()?'':'';
+   h+=`<tr class="grp${open[gk]===false?' closed':''}" onclick="tg('${gk}')"><td><span class="caret">▾</span> ${g.title}</td><td class="num">$${fmt(val(g.total))}</td>${showDelta()?'<td></td>':''}</tr>`;
+   g.rows.forEach(rw=>{h+=`<tr class="acct${open[gk]===false?' hidden':''}"><td>${rw.n}</td><td><span class="num${cls(val(rw))}">$${fmt(val(rw))}</span></td>${deltaCell(rw,pol)}</tr>`;});
+   h+=`<tr class="subtot${open[gk]===false?' hidden':''}"><td>${g.total.n}</td><td><span class="num${cls(val(g.total))}">$${fmt(val(g.total))}</span></td>${deltaCell(g.total,pol)}</tr>`;
+  });
+ }else{document.getElementById('tabletitle').textContent='Balance Sheet — As of '+(period===7?'Aug 21, 2026':M[period]+' 2026');
+  hd=`<tr><th>Account</th><th>${period===7?'Aug 21':M[period]}</th></tr>`;
+  DATA.BS.groups.forEach((g,gi)=>{
+   const gk='b'+gi;if(open[gk]===undefined)open[gk]=true;const show=open[gk]!==false;
+   h+=`<tr class="grp${open[gk]===false?' closed':''}" onclick="tg('${gk}')"><td><span class="caret">▾</span> ${g.title}</td><td class="num">$${fmt(val(g.total))}</td></tr>`;
+   g.subs.forEach(s=>{
+     h+=`<tr class="sub${show?'':' hidden'}"><td>${s.sub}</td><td></td></tr>`;
+     s.rows.forEach(rw=>{h+=`<tr class="acct${show?'':' hidden'}"><td>${rw.n}</td><td><span class="num${cls(val(rw))}">$${fmt(val(rw))}</span></td></tr>`;});
+     h+=`<tr class="subtot${show?'':' hidden'}"><td>${s.total.n}</td><td><span class="num${cls(val(s.total))}">$${fmt(val(s.total))}</span></td></tr>`;});
+   h+=`<tr class="totrow"><td>${g.total.n}</td><td><span class="num">$${fmt(val(g.total))}</span></td></tr>`;
+  });
+ }
+ document.getElementById('sthead').innerHTML=hd;
+ document.querySelector('#stmt tbody').innerHTML=h;
+ document.getElementById('periodnote').textContent='All figures reconciled to the QuickBooks register. '+(showDelta()?'Δ column compares the selected month to the prior month; green = favorable, red = unfavorable. ':'')+'Aug reflects Aug 1–21 (partial month).';
+ document.getElementById('amaflag').style.display=(tab==='BS')?'flex':'none';
+ kpiHTML();}
+
+function tg(k){open[k]=open[k]===false?true:false;render();}
+
+function drawChart(){const ctx=document.getElementById('trend');if(chart)chart.destroy();
+ if(tab==='PNL'){document.getElementById('charttitle').textContent='Monthly Net Income, Gross Profit & Expenses';
+  const gp=DATA.PNL.groups.find(g=>g.kpi==='Gross Profit').v,
+        ex=DATA.PNL.groups.find(g=>g.title==='Expenses').total.v,
+        ni=DATA.PNL.groups.find(g=>g.kpi==='Net Income').v,
+        inc=DATA.PNL.groups.find(g=>g.title==='Income').total.v;
+  chart=new Chart(ctx,{data:{labels:M,datasets:[
+    {type:'bar',label:'Net Income',data:ni,backgroundColor:M.map((_,i)=>period===i?teal:aqua),borderRadius:5,order:3},
+    {type:'line',label:'Gross Profit',data:gp,borderColor:slate,backgroundColor:slate,tension:.3,pointRadius:3,order:1},
+    {type:'line',label:'Total Income',data:inc,borderColor:ochre,backgroundColor:ochre,borderDash:[4,3],tension:.3,pointRadius:2,order:1},
+    {type:'line',label:'Total Expenses',data:ex,borderColor:neg,backgroundColor:neg,tension:.3,pointRadius:2,order:2}]},
+   options:{onClick:(e,el)=>{if(el.length)setPeriod(el[0].index);},plugins:{legend:{position:'bottom',labels:{boxWidth:9,padding:12,font:{size:10}}},tooltip:{callbacks:{label:c=>c.dataset.label+': $'+c.parsed.y.toLocaleString()}}},scales:{y:{grid:{color:line},ticks:{callback:v=>'$'+(v/1000)+'k'}},x:{grid:{display:false},ticks:{font:{size:11}}}}}});
+ }else{document.getElementById('charttitle').textContent='Assets vs. Liabilities & Equity (month-end)';
+  const as=DATA.BS.groups[0].total.v,li=DATA.BS.groups[1].total.v,eq=DATA.BS.groups[2].subs[0].total.v;
+  chart=new Chart(ctx,{data:{labels:M,datasets:[
+    {type:'line',label:'Total Assets',data:as,borderColor:teal,backgroundColor:teal,tension:.3,pointRadius:M.map((_,i)=>period===i?5:2),borderWidth:2},
+    {type:'bar',label:'Total Equity',data:eq,backgroundColor:aqua,borderRadius:4,stack:'le'},
+    {type:'bar',label:'Total Liabilities',data:li,backgroundColor:slate,borderRadius:4,stack:'le'}]},
+   options:{onClick:(e,el)=>{if(el.length)setPeriod(el[0].index);},plugins:{legend:{position:'bottom',labels:{boxWidth:9,padding:12,font:{size:10}}},tooltip:{callbacks:{label:c=>c.dataset.label+': $'+c.parsed.y.toLocaleString()}}},scales:{y:{grid:{color:line},ticks:{callback:v=>'$'+(v/1000)+'k'}},x:{stacked:true,grid:{display:false},ticks:{font:{size:11}}}}}});
+ }}
+
+renderMonths();render();drawChart();
+</script></body></html>
